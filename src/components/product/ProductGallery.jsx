@@ -1,6 +1,18 @@
 import "../../styles/product-detail/product-gallery.css";
 
-const API_URL = "http://localhost:4000";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
+function getImageUrl(imageUrl) {
+  if (!imageUrl) return "";
+
+  // Nếu ảnh đã có URL đầy đủ thì giữ nguyên
+  if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+    return imageUrl;
+  }
+
+  // Nếu ảnh là đường dẫn tương đối thì nối với Backend
+  return `${API_URL}${imageUrl.startsWith("/") ? "" : "/"}${imageUrl}`;
+}
 
 function ProductGallery({
   images = [],
@@ -37,13 +49,13 @@ function ProductGallery({
             }
             onClick={() => onSelectImage(image)}
           >
-            <img src={`${API_URL}${image.image_url}`} alt={productName} />
+            <img src={getImageUrl(image.image_url)} alt={productName} />
           </button>
         ))}
       </div>
 
       <div className="product-gallery-main">
-        <img src={`${API_URL}${mainImage.image_url}`} alt={productName} />
+        <img src={getImageUrl(mainImage.image_url)} alt={productName} />
       </div>
     </div>
   );
